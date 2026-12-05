@@ -1,0 +1,506 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Buddy â€” Exact Bongo Cat Camera Angle (320Ã—240)</title>
+<style>
+  :root {
+    --bg: #111114;
+    --card: #1b1b20;
+    --border: #2e2e36;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --claude: #eb6b2c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 14px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 22px;
+  }
+  h1 { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--claude); display: inline-block; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    transition: all 0.12s;
+  }
+  button:hover { border-color: #666; }
+  button.active { background: var(--claude); color: #fff; border-color: var(--claude); font-weight: 600; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; }
+  .panel-title { font-weight: 600; font-size: 15px; }
+  .badge { font-size: 11px; color: var(--muted); background: #26262c; padding: 3px 8px; border-radius: 99px; }
+  .bezel {
+    background: #09090b; padding: 14px; border-radius: 12px; border: 2px solid #2d2d35;
+    display: flex; justify-content: center; align-items: center;
+  }
+  canvas {
+    width: 480px; height: 360px;
+    image-rendering: pixelated; border-radius: 4px;
+  }
+  .desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="dot"></span>Claude Code Buddy â€” GÃ³c mÃ¡y chuáº©n áº£nh 1 (320Ã—240)</h1>
+      <div class="sub">Claude vá»›i ngÆ°á»i qua mÃ©p bÃ n chÃ©o á»Ÿ phÃ­a sau â€¢ BÃ n phÃ­m lá»›n Ä‘áº·t sÃ¡t mÃ©p bÃ n, máº·t trÆ°á»›c hÆ°á»›ng vá» camera</div>
+    </div>
+    <div class="controls">
+      <button class="active" onclick="setPage(0, this)">Trang 1: PC</button>
+      <button onclick="setPage(1, this)">Trang 2: Máº¡ng DL/UL</button>
+      <button onclick="setPage(2, this)">Trang 3: XÄƒng &amp; VÃ ng</button>
+      <span style="width:1px;height:20px;background:#333;margin:0 4px;"></span>
+      <button id="speedBtn" onclick="toggleSpeed()">Tá»‘c Ä‘á»™: Vibe Nhanh</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Báº£n 1 â€” E-Ink Paper (Ná»n tráº¯ng giáº¥y)</div>
+        <span class="badge">320Ã—240 â€¢ 1.5Ã— Zoom</span>
+      </div>
+      <div class="bezel"><canvas id="cLight" width="320" height="240"></canvas></div>
+      <div class="desc">
+        Claude cam lÃ³ Ä‘áº§u qua mÃ©p bÃ n chÃ©o giá»‘ng há»‡t gÃ³c áº£nh 1; bÃ n phÃ­m cÆ¡/piano Ä‘áº·t sÃ¡t mÃ©p bÃ n vá»›i máº·t trÆ°á»›c &amp; phÃ­m nghiÃªng rÃµ hÆ°á»›ng vá» ngÆ°á»i nhÃ¬n.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Báº£n 2 â€” Dark Terminal (Ná»n Ä‘en nhÆ° áº£nh 1)</div>
+        <span class="badge">320Ã—240 â€¢ 1.5Ã— Zoom</span>
+      </div>
+      <div class="bezel"><canvas id="cDark" width="320" height="240"></canvas></div>
+      <div class="desc">
+        Ná»n Ä‘en tuyá»n + Ä‘Æ°á»ng mÃ©p bÃ n tráº¯ng cáº¯t chÃ©o sáº¯c nÃ©t Ä‘Ãºng nhÆ° áº£nh 1, thÃ¢n bÃ n phÃ­m tráº¯ng-Ä‘en tÆ°Æ¡ng pháº£n máº¡nh vá»›i Claude mÃ u cam rá»±c rá»¡.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = 0;
+let fastMode = true;
+let frame = 0;
+
+function setPage(p, btn) {
+  currentPage = p;
+  document.querySelectorAll('.controls button').forEach((b, idx) => {
+    if (idx < 3) b.classList.toggle('active', idx === p);
+  });
+  drawBoth();
+}
+
+function toggleSpeed() {
+  fastMode = !fastMode;
+  document.getElementById('speedBtn').textContent = fastMode ? 'Tá»‘c Ä‘á»™: Vibe Nhanh' : 'Tá»‘c Ä‘á»™: Chill';
+}
+
+const THEMES = {
+  light: {
+    bg: '#F8F6F0',
+    bgDim: '#E4DFD5',
+    ink: '#18181B',
+    muted: '#6B6862',
+    deskFill: '#EFECE4',
+    deskLine: '#18181B',
+    claude: '#EB6B2C',
+    claudeTop: '#F98C52',
+    claudeDark: '#BD4B16',
+    eye: '#18181B',
+    kbFront: '#FFFFFF',
+    kbSide: '#D4D0C8',
+    kbDeck: '#27272A',
+    whiteKey: '#FFFFFF',
+    blackKey: '#18181B',
+    padGlow: '#38BDF8',
+    keyHit: '#EB6B2C',
+    ok: '#2E604E',
+    accent: '#C63E22'
+  },
+  dark: {
+    bg: '#08080A',
+    bgDim: '#1A1A20',
+    ink: '#F4F4F5',
+    muted: '#94949E',
+    deskFill: '#08080A',
+    deskLine: '#FFFFFF',
+    claude: '#EB6B2C',
+    claudeTop: '#FF8E53',
+    claudeDark: '#B84612',
+    eye: '#121216',
+    kbFront: '#F4F4F5',
+    kbSide: '#A1A1AA',
+    kbDeck: '#18181B',
+    whiteKey: '#FAFAFA',
+    blackKey: '#18181B',
+    padGlow: '#60A5FA',
+    keyHit: '#38BDF8',
+    ok: '#34D399',
+    accent: '#F97316'
+  }
+};
+
+function quad(ctx, pts, fill, stroke, lw=1.2) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+// Bilinear interpolation on a 4-point quad [TL, TR, BR, BL]
+function bilerp(q, u, v) {
+  const tx = q[0][0] + (q[1][0] - q[0][0]) * u;
+  const ty = q[0][1] + (q[1][1] - q[0][1]) * u;
+  const bx = q[3][0] + (q[2][0] - q[3][0]) * u;
+  const by = q[3][1] + (q[2][1] - q[3][1]) * u;
+  return [tx + (bx - tx) * v, ty + (by - ty) * v];
+}
+
+function drawClaudeVibeScene(ctx, T) {
+  // Left scene viewport: x = 0..162, y = 29..240
+  const tap = frame % 4; // 0: Left hand hit, 1: both raised, 2: Right hand hit, 3: both raised
+  const bob = (tap === 1 || tap === 3) ? -2 : 0;
+  const blink = (frame % 18 === 17);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 29, 164, 211);
+  ctx.clip();
+
+  // Desk edge line: slopes down from left (0, 82) to right (164, 128)
+  // Angle ~ +15.7 deg (matches Image 1!)
+  const deskY = (x) => 82 + (128 - 82) * (x / 164);
+
+  // =========================================================================
+  // 1. CLAUDE CODE BUDDY â€” BEHIND the diagonal desk, peeking OVER it!
+  // =========================================================================
+  ctx.save();
+  // Clip everything ABOVE the desk line so Claude sits cleanly BEHIND the table!
+  ctx.beginPath();
+  ctx.moveTo(0, 29);
+  ctx.lineTo(164, 29);
+  ctx.lineTo(164, deskY(164));
+  ctx.lineTo(0, deskY(0));
+  ctx.closePath();
+  ctx.clip();
+
+  // Translate & rotate Claude to sit flush on the diagonal desk!
+  ctx.save();
+  ctx.translate(102, deskY(102) + 4 + bob);
+  ctx.rotate(15.7 * Math.PI / 180);
+
+  // 3D Top Bevel
+  quad(ctx, [[-34, -44], [-28, -50], [34, -50], [28, -44]], T.claudeTop, T.ink, 1.2);
+  // 3D Right Side
+  quad(ctx, [[28, -44], [34, -50], [34, 4], [28, 10]], T.claudeDark, T.ink, 1.2);
+  // Front Orange Blocky Body
+  quad(ctx, [[-34, -44], [28, -44], [28, 10], [-34, 10]], T.claude, T.ink, 1.8);
+
+  // 8-bit "Deal With It" Pixel Sunglasses (exact style from uploaded image!)
+  // Grid unit p = 2.6px, spans full width of Claude's orange face (-34..+28 => 62px wide)
+  const p = 2.6;
+  const gx = -34;
+  const gy = -34;
+  const glasses = [
+    "########################",
+    " #W#W#####    #W#W##### ",
+    "  ##W#W###    ##W#W###  ",
+    "   ###W#W#     ###W#W#  ",
+    "    #####       #####   "
+  ];
+  const glint = (frame % 8 === 0);
+  for (let r = 0; r < glasses.length; r++) {
+    for (let c = 0; c < glasses[r].length; c++) {
+      const ch = glasses[r][c];
+      if (ch === ' ') continue;
+      ctx.fillStyle = (ch === 'W') ? '#FFFFFF' : '#111114';
+      ctx.fillRect(gx + c * p, gy + r * p, p + 0.4, p + 0.4);
+    }
+  }
+  if (glint) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(gx + 6 * p, gy + 1 * p, p, p);
+    ctx.fillRect(gx + 19 * p, gy + 1 * p, p, p);
+  }
+
+  ctx.restore();
+  ctx.restore(); // end above-desk clip
+
+  // =========================================================================
+  // 2. FOREGROUND DESK AREA (below diagonal desk line)
+  // =========================================================================
+  quad(ctx, [[0, deskY(0)], [164, deskY(164)], [164, 240], [0, 240]], T.deskFill, null);
+
+  // =========================================================================
+  // 3. LARGE ANGLED KEYBOARD / PIANO FLUSH AGAINST THE DESK LINE (Image 1!)
+  // =========================================================================
+  // Back edge runs along the desk line from x=46 to x=150
+  // Front edge shifts down-left toward camera!
+  const kbTop = [
+    [46, deskY(46) + 2],   // TL (back-left, touching desk line)
+    [152, deskY(152) + 2], // TR (back-right, touching desk line)
+    [112, 194],            // BR (front-right, toward camera)
+    [8, 162]               // BL (front-left, toward camera)
+  ];
+
+  // 3D Front Chassis Wall (facing camera, like white iRig Keys body in Image 1)
+  quad(ctx, [
+    kbTop[3],
+    kbTop[2],
+    [kbTop[2][0], kbTop[2][1] + 18],
+    [kbTop[3][0], kbTop[3][1] + 18]
+  ], T.kbFront, T.ink, 1.4);
+
+  // Little ports / LEDs on the front wall for realism!
+  ctx.fillStyle = T.ink;
+  ctx.beginPath(); ctx.arc(78, 195, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillRect(48, 184, 6, 3);
+  ctx.fillRect(58, 187, 5, 3);
+
+  // 3D Right Chassis Side
+  quad(ctx, [
+    kbTop[2],
+    kbTop[1],
+    [kbTop[1][0], kbTop[1][1] + 15],
+    [kbTop[2][0], kbTop[2][1] + 18]
+  ], T.kbSide, T.ink, 1.2);
+
+  // Top Deck Surface (65% Computer Mechanical Keyboard)
+  quad(ctx, kbTop, T.kbDeck, T.ink, 1.4);
+
+  // 4 rows of Computer Mechanical Keycaps (Spacebar near Claude at v=0.06, ESC row facing camera at v=0.88)
+  const kbRows = [
+    // Row 0 (closest to Claude): Ctrl, Win, Alt, SPACEBAR, Alt, Arrows
+    [ [0.04, 0.14], [0.15, 0.24], [0.25, 0.65], [0.66, 0.76], [0.77, 0.86], [0.87, 0.96] ],
+    // Row 1 (ZXCV + Shift)
+    [ [0.04, 0.18], [0.19, 0.27], [0.28, 0.36], [0.37, 0.45], [0.46, 0.54], [0.55, 0.63], [0.64, 0.72], [0.73, 0.82], [0.83, 0.96] ],
+    // Row 2 (ASDF + Enter)
+    [ [0.04, 0.16], [0.17, 0.25], [0.26, 0.34], [0.35, 0.43], [0.44, 0.52], [0.53, 0.61], [0.62, 0.70], [0.71, 0.79], [0.80, 0.96] ],
+    // Row 3 (facing camera: ESC + QWERTY/123 + Backspace)
+    [ [0.04, 0.13], [0.14, 0.22], [0.23, 0.31], [0.32, 0.40], [0.41, 0.49], [0.50, 0.58], [0.59, 0.67], [0.68, 0.76], [0.77, 0.85], [0.86, 0.96] ]
+  ];
+
+  kbRows.forEach((rowKeys, r) => {
+    const v0 = 0.07 + r * 0.22;
+    const v1 = v0 + 0.17;
+    rowKeys.forEach(([u0, u1], c) => {
+      const keyPts = [
+        bilerp(kbTop, u0, v0),
+        bilerp(kbTop, u1, v0),
+        bilerp(kbTop, u1, v1),
+        bilerp(kbTop, u0, v1)
+      ];
+      let fill = T.whiteKey;
+      // Accent ESC (row 3, col 9 from viewer right / Claude left) & ENTER (row 2, col 0)
+      if ((r === 3 && c === 9) || (r === 2 && c === 0)) fill = T.claudeTop;
+      // Highlight key being smashed by Claude's arms!
+      if (tap === 0 && r === 1 && c === 2) fill = T.keyHit;
+      if (tap === 2 && r === 1 && c === 6) fill = T.keyHit;
+      quad(ctx, keyPts, fill, T.ink, 0.85);
+    });
+  });
+
+  // =========================================================================
+  // 4. CRISP WHITE/INK DIAGONAL DESK LINE (cuts cleanly over back edge!)
+  // =========================================================================
+  ctx.strokeStyle = T.deskLine;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, deskY(0));
+  ctx.lineTo(164, deskY(164));
+  ctx.stroke();
+
+  // =========================================================================
+  // 5. CLAUDE'S BLOCKY ORANGE ARMS REACHING OVER THE DESK ONTO THE KEYS!
+  // =========================================================================
+  // Left Arm (at left side of Claude's body, reaching over desk line)
+  if (tap === 0) {
+    // SLAMMED DOWN onto left keys!
+    quad(ctx, [[56, 94], [72, 98], [62, 134], [46, 130]], T.claude, T.ink, 1.6);
+    // Impact lines
+    ctx.strokeStyle = T.claude; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(42, 132); ctx.lineTo(35, 136);
+    ctx.moveTo(66, 138); ctx.lineTo(72, 142);
+    ctx.stroke();
+  } else {
+    // RAISED UP above desk line (just like Bongo Cat's raised paw in Image 1!)
+    quad(ctx, [[58, 72], [73, 76], [69, 98], [54, 94]], T.claude, T.ink, 1.6);
+  }
+
+  // Right Arm (at right side of Claude's body, reaching over desk line)
+  if (tap === 2) {
+    // SLAMMED DOWN onto right keys!
+    quad(ctx, [[124, 114], [140, 118], [126, 156], [110, 152]], T.claude, T.ink, 1.6);
+    // Impact lines
+    ctx.strokeStyle = T.claude; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(130, 158); ctx.lineTo(137, 162);
+    ctx.moveTo(106, 154); ctx.lineTo(100, 158);
+    ctx.stroke();
+  } else {
+    // RAISED UP above desk line
+    quad(ctx, [[124, 92], [139, 96], [135, 118], [120, 114]], T.claude, T.ink, 1.6);
+  }
+
+  // Floating Vibe Coding glyphs in upper-left empty space
+  ctx.fillStyle = T.muted;
+  ctx.font = 'bold 10px monospace';
+  const syms = ['</>', '{ }', '>>', 'âœ¦'];
+  const sIdx = Math.floor(frame / 3) % syms.length;
+  ctx.fillText(syms[sIdx], 12, 54 - (frame % 4));
+  ctx.fillStyle = T.claude;
+  ctx.fillText('VIBE CODING', 10, 228);
+
+  ctx.restore();
+}
+
+function drawHeader(ctx, T) {
+  const tabs = ['1:PC', '2:NET', '3:GOLD/GAS'];
+  let x = 8;
+  ctx.font = 'bold 11px monospace';
+  tabs.forEach((t, i) => {
+    const act = (i === currentPage);
+    const w = ctx.measureText(t).width + 14;
+    ctx.fillStyle = act ? T.claude : T.bg;
+    ctx.strokeStyle = act ? T.claude : T.bgDim;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x, 4, w, 19, 4); ctx.fill(); if (!act) ctx.stroke();
+    ctx.fillStyle = act ? '#FFFFFF' : T.muted;
+    ctx.fillText(t, x + 7, 17);
+    x += w + 5;
+  });
+
+  ctx.fillStyle = T.ok;
+  ctx.font = 'bold 10px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('BT*', 312, 17);
+  ctx.textAlign = 'left';
+
+  ctx.strokeStyle = T.bgDim; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(8, 28); ctx.lineTo(312, 28); ctx.stroke();
+}
+
+function drawBar(ctx, T, x, y, w, h, pct, col) {
+  ctx.fillStyle = T.bgDim;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 3); ctx.fill();
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.roundRect(x, y, Math.max(4, w * pct / 100), h, 3); ctx.fill();
+}
+
+function drawRightPanel(ctx, T) {
+  const rx = 168, rw = 144;
+  ctx.fillStyle = T.bg;
+  ctx.strokeStyle = T.bgDim;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(rx, 35, rw, 196, 8); ctx.fill(); ctx.stroke();
+
+  if (currentPage === 0) {
+    ctx.fillStyle = T.muted; ctx.font = 'bold 11px monospace';
+    ctx.fillText('My-Desktop', rx + 10, 52);
+
+    ctx.fillStyle = T.ink; ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('CPU  32%', rx + 10, 78);
+    drawBar(ctx, T, rx + 10, 86, rw - 20, 10, 32, T.claude);
+
+    ctx.fillStyle = T.ink;
+    ctx.fillText('RAM  59%', rx + 10, 122);
+    drawBar(ctx, T, rx + 10, 130, rw - 20, 10, 59, T.ink);
+
+    ctx.fillStyle = T.accent;
+    ctx.fillText('DISK 94%', rx + 10, 166);
+    drawBar(ctx, T, rx + 10, 174, rw - 20, 10, 94, T.accent);
+
+    ctx.fillStyle = T.muted; ctx.font = '10px monospace';
+    ctx.fillText('18.5 / 31.3 GB', rx + 10, 214);
+  } else if (currentPage === 1) {
+    ctx.fillStyle = T.ok; ctx.font = 'bold 11px monospace';
+    ctx.fillText('v DOWNLOAD', rx + 10, 52);
+    ctx.fillStyle = T.ink; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('12.4 Mbps', rx + 10, 76);
+
+    const histD = [2,5,8,4,10,12,7,9,11,8,12];
+    histD.forEach((v, i) => {
+      const bh = v * 2;
+      ctx.fillStyle = T.ok;
+      ctx.fillRect(rx + 10 + i * 11, 114 - bh, 8, bh);
+    });
+
+    ctx.fillStyle = T.claude; ctx.font = 'bold 11px monospace';
+    ctx.fillText('^ UPLOAD', rx + 10, 138);
+    ctx.fillStyle = T.ink; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('840 KB/s', rx + 10, 162);
+
+    const histU = [3,2,4,6,5,3,4,7,5,6,4];
+    histU.forEach((v, i) => {
+      const bh = v * 3;
+      ctx.fillStyle = T.claude;
+      ctx.fillRect(rx + 10 + i * 11, 200 - bh, 8, bh);
+    });
+  } else {
+    ctx.fillStyle = T.claude; ctx.font = 'bold 11px monospace';
+    ctx.fillText('VANG (tr/luong)', rx + 10, 52);
+    ctx.fillStyle = T.ink; ctx.font = 'bold 14px monospace';
+    ctx.fillText('SJC 134/138', rx + 10, 74);
+    ctx.fillText('999 129/135', rx + 10, 96);
+
+    ctx.strokeStyle = T.bgDim;
+    ctx.beginPath(); ctx.moveTo(rx+10, 112); ctx.lineTo(rx+rw-10, 112); ctx.stroke();
+
+    ctx.fillStyle = T.ok; ctx.font = 'bold 11px monospace';
+    ctx.fillText('XANG (d/lit)', rx + 10, 130);
+    ctx.fillStyle = T.ink; ctx.font = 'bold 14px monospace';
+    ctx.fillText('R95: 20.880', rx + 10, 154);
+    ctx.fillText('E5 : 17.840', rx + 10, 178);
+    ctx.fillText('DO : 24.780', rx + 10, 202);
+  }
+}
+
+function renderOne(id, T) {
+  const ctx = document.getElementById(id).getContext('2d');
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, 320, 240);
+  drawClaudeVibeScene(ctx, T);
+  drawHeader(ctx, T);
+  drawRightPanel(ctx, T);
+}
+
+function drawBoth() {
+  renderOne('cLight', THEMES.light);
+  renderOne('cDark', THEMES.dark);
+}
+
+drawBoth();
+function loop() {
+  frame++;
+  drawBoth();
+  setTimeout(loop, fastMode ? 220 : 480);
+}
+setTimeout(loop, 220);
+</script>
+</body>
+</html>
+
