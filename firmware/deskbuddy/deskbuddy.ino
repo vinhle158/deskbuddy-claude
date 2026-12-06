@@ -183,47 +183,106 @@ const char PORTAL_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DeskBuddy Setup</title>
   <style>
-    body{font-family:system-ui,sans-serif;background:#F8F6F0;color:#18181B;margin:0;padding:20px}
-    .card{max-width:380px;margin:0 auto;background:#fff;border:2px solid #18181B;border-radius:12px;padding:20px}
-    h2{margin:0 0 6px;color:#EB6B2C}
-    p{margin:0 0 16px;font-size:13px;color:#6B6862}
-    label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}
-    input{width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid #D4D0C8;border-radius:6px;font-size:14px}
-    button{width:100%;margin-top:16px;padding:11px;background:#EB6B2C;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+    body{font-family:system-ui,sans-serif;background:#F8F6F0;color:#18181B;margin:0;padding:18px}
+    .card{max-width:400px;margin:0 auto;background:#fff;border:2px solid #18181B;border-radius:12px;padding:20px}
+    h2{margin:0 0 4px;color:#EB6B2C;font-size:20px}
+    .sub{margin:0 0 16px;font-size:13px;color:#6B6862}
+    label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+    .hint{font-size:11px;color:#6B6862;margin:3px 0 0;line-height:1.35}
+    input,select{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D4D0C8;border-radius:7px;font-size:14px;background:#fff}
+    .row{display:flex;gap:8px;align-items:center}
+    .btn-sm{padding:10px 12px;background:#EFECE4;color:#18181B;border:1.5px solid #D4D0C8;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+    .btn-main{width:100%;margin-top:18px;padding:12px;background:#EB6B2C;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
   </style>
 </head>
 <body>
   <div class="card">
     <h2>DeskBuddy Claude Setup</h2>
-    <p>Configure Wi-Fi and your PC Bridge IP address.</p>
+    <p class="sub">Connect your desk monitor to Wi-Fi and your computer.</p>
     <form method="POST" action="/save">
-      <label>Wi-Fi SSID</label>
-      <input name="ssid" required placeholder="Your Wi-Fi Name" value="%SSID%">
-      <label>Wi-Fi Password</label>
-      <input name="pass" type="password" placeholder="Wi-Fi Password" value="%PASS%">
-      <label>PC Bridge IP (from pc_stats_server.py)</label>
-      <input name="ip" required placeholder="192.168.1.100" value="%IP%">
-      <label>Bridge Port</label>
-      <input name="port" type="number" value="%PORT%">
-      <label>Auto-Cycle Page (seconds, 0 = manual)</label>
-      <input name="cycle" type="number" value="%CYCLE%">
-      <button type="submit">Save &amp; Reboot</button>
+      <label>1. Choose Wi-Fi Network</label>
+      <div class="row">
+        <select id="wifiSel" onchange="onWifiPick()">
+          %WIFI_OPTIONS%
+          <option value="__manual__">Type Wi-Fi name manually...</option>
+        </select>
+        <button type="button" class="btn-sm" onclick="location.href='/rescan'">Scan</button>
+      </div>
+      <input id="ssidInput" name="ssid" required placeholder="Enter Wi-Fi Name (SSID)" value="%SSID%" style="margin-top:8px">
+
+      <label>2. Wi-Fi Password</label>
+      <input name="pass" type="password" placeholder="Leave blank if open Wi-Fi" value="%PASS%">
+
+      <label>3. Your Computer's IP Address</label>
+      <input name="ip" required placeholder="e.g. 192.168.1.100" value="%IP%">
+      <div class="hint">Run <b>python pc_stats_server.py</b> on your PC and enter the Bridge IP shown in the terminal.</div>
+
+      <label>4. Page Switching</label>
+      <select name="cycle">
+        <option value="10" %C10%>Auto-switch every 10 seconds (Recommended)</option>
+        <option value="5"  %C5%>Auto-switch every 5 seconds</option>
+        <option value="30" %C30%>Auto-switch every 30 seconds</option>
+        <option value="0"  %C0%>Manual only (press BOOT button)</option>
+      </select>
+      <div class="hint">Switches between PC Stats, Network Speed, Gold/Fuel, and Antigravity Tokens.</div>
+
+      <input type="hidden" name="port" value="%PORT%">
+      <button type="submit" class="btn-main">Save &amp; Start DeskBuddy</button>
     </form>
   </div>
+  <script>
+    function onWifiPick(){
+      var sel = document.getElementById('wifiSel');
+      var inp = document.getElementById('ssidInput');
+      if(sel.value === '__manual__'){ inp.style.display='block'; inp.value=''; inp.focus(); }
+      else { inp.value = sel.value; }
+    }
+    window.onload = function(){
+      var sel = document.getElementById('wifiSel');
+      var inp = document.getElementById('ssidInput');
+      if(!inp.value && sel.options.length > 1){ inp.value = sel.options[0].value; }
+    };
+  </script>
 </body>
 </html>
 )rawliteral";
 
+static String scannedWifiOptions = "";
+
+void scanNearbyWifi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  WiFi.disconnect();
+  delay(100);
+  int n = WiFi.scanNetworks();
+  scannedWifiOptions = "";
+  for (int i = 0; i < n && i < 15; i++) {
+    String s = WiFi.SSID(i);
+    if (s.length() == 0) continue;
+    // Skip duplicates
+    if (scannedWifiOptions.indexOf("\"" + s + "\"") >= 0) continue;
+    int rssi = WiFi.RSSI(i);
+    String bars = (rssi > -60) ? "Strong" : ((rssi > -75) ? "Good" : "Weak");
+    scannedWifiOptions += "<option value=\"" + s + "\">" + s + " (" + bars + ")</option>\n";
+  }
+  WiFi.scanDelete();
+}
+
 void sendPortalPage() {
   String html = FPSTR(PORTAL_HTML);
+  html.replace("%WIFI_OPTIONS%", scannedWifiOptions);
   html.replace("%SSID%", cfgSsid);
   html.replace("%PASS%", cfgPass);
   html.replace("%IP%", cfgBridgeIp);
   html.replace("%PORT%", String(cfgPort));
-  html.replace("%CYCLE%", String(cfgCycleSec));
+  html.replace("%C10%", cfgCycleSec == 10 ? "selected" : "");
+  html.replace("%C5%",  cfgCycleSec == 5  ? "selected" : "");
+  html.replace("%C30%", cfgCycleSec == 30 ? "selected" : "");
+  html.replace("%C0%",  cfgCycleSec == 0  ? "selected" : "");
   server.send(200, "text/html", html);
 }
 
@@ -235,6 +294,7 @@ void sendCaptiveRedirect() {
 
 void startOnboardingPortal() {
   portalMode = true;
+  scanNearbyWifi();
   WiFi.mode(WIFI_AP);
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
   WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
@@ -245,6 +305,14 @@ void startOnboardingPortal() {
   dnsServer.start(53, "*", WiFi.softAPIP());
 
   server.on("/", HTTP_GET, sendPortalPage);
+  server.on("/rescan", HTTP_GET, []() {
+    scanNearbyWifi();
+    WiFi.mode(WIFI_AP);
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+    WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
+    WiFi.softAP("DeskBuddy-Setup", "12345678");
+    sendPortalPage();
+  });
 
   // Android / iOS / macOS / Windows / Firefox Captive Portal auto-popup probes
   server.on("/generate_204", HTTP_GET, sendCaptiveRedirect);
