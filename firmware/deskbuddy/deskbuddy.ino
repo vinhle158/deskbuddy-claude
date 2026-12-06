@@ -412,7 +412,7 @@ void pollBridge(bool forcePriceRefresh = false) {
   WiFiClient client;
   if (!client.connect(cfgBridgeIp.c_str(), cfgPort, 500)) {
     bdata.online = false;
-    Serial.println("[POLL] Bridge unreachable (500ms timeout)");
+    Serial.printf("[POLL] Failed to connect to %s:%d\n", cfgBridgeIp.c_str(), cfgPort);
     return;
   }
 
@@ -422,10 +422,12 @@ void pollBridge(bool forcePriceRefresh = false) {
   String url  = "http://" + cfgBridgeIp + ":" + String(cfgPort) + path;
   if (!http.begin(client, url)) {
     bdata.online = false;
+    Serial.println("[POLL] http.begin failed");
     return;
   }
 
   int code = http.GET();
+  Serial.printf("[POLL] HTTP %d\n", code);
   if (code == 200) {
     String payload = http.getString();
     JsonDocument doc;
@@ -926,6 +928,7 @@ void setup() {
   cfgPort     = prefs.getUShort("port", 8765);
   cfgCycleSec = prefs.getUShort("cycle", 10);
   prefs.end();
+  Serial.printf("[CFG] ssid='%s' ip='%s' port=%d\n", cfgSsid.c_str(), cfgBridgeIp.c_str(), cfgPort);
 
   // Enter Onboarding Captive Portal if unconfigured or BOOT held at startup
   if (cfgSsid.length() == 0 || digitalRead(PIN_BTN) == LOW) {
