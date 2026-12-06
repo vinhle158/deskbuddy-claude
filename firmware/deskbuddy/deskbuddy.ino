@@ -217,6 +217,22 @@ const char PORTAL_HTML[] PROGMEM = R"rawliteral(
 </html>
 )rawliteral";
 
+void sendPortalPage() {
+  String html = FPSTR(PORTAL_HTML);
+  html.replace("%SSID%", cfgSsid);
+  html.replace("%PASS%", cfgPass);
+  html.replace("%IP%", cfgBridgeIp);
+  html.replace("%PORT%", String(cfgPort));
+  html.replace("%CYCLE%", String(cfgCycleSec));
+  server.send(200, "text/html", html);
+}
+
+void sendCaptiveRedirect() {
+  server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  server.sendHeader("Location", "http://192.168.4.1/", true);
+  server.send(302, "text/plain", "");
+}
+
 void startOnboardingPortal() {
   portalMode = true;
   WiFi.mode(WIFI_AP);
@@ -224,17 +240,22 @@ void startOnboardingPortal() {
   WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
   WiFi.softAP("DeskBuddy-Setup", "12345678");
   delay(300);
+
+  dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
   dnsServer.start(53, "*", WiFi.softAPIP());
 
-  server.on("/", HTTP_GET, []() {
-    String html = FPSTR(PORTAL_HTML);
-    html.replace("%SSID%", cfgSsid);
-    html.replace("%PASS%", cfgPass);
-    html.replace("%IP%", cfgBridgeIp);
-    html.replace("%PORT%", String(cfgPort));
-    html.replace("%CYCLE%", String(cfgCycleSec));
-    server.send(200, "text/html", html);
-  });
+  server.on("/", HTTP_GET, sendPortalPage);
+
+  // Android / iOS / macOS / Windows / Firefox Captive Portal auto-popup probes
+  server.on("/generate_204", HTTP_GET, sendCaptiveRedirect);
+  server.on("/gen_204", HTTP_GET, sendCaptiveRedirect);
+  server.on("/hotspot-detect.html", HTTP_GET, sendCaptiveRedirect);
+  server.on("/library/test/success.html", HTTP_GET, sendCaptiveRedirect);
+  server.on("/connecttest.txt", HTTP_GET, sendCaptiveRedirect);
+  server.on("/ncsi.txt", HTTP_GET, sendCaptiveRedirect);
+  server.on("/redirect", HTTP_GET, sendCaptiveRedirect);
+  server.on("/canonical.html", HTTP_GET, sendCaptiveRedirect);
+  server.on("/success.txt", HTTP_GET, sendCaptiveRedirect);
 
   server.on("/save", HTTP_POST, []() {
     prefs.begin("deskbuddy", false);
@@ -251,8 +272,11 @@ void startOnboardingPortal() {
   });
 
   server.onNotFound([]() {
-    server.sendHeader("Location", "http://192.168.4.1/", true);
-    server.send(302, "text/plain", "");
+    if (server.hostHeader() == "192.168.4.1") {
+      sendPortalPage();
+    } else {
+      sendCaptiveRedirect();
+    }
   });
 
   server.begin();
