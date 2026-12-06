@@ -141,11 +141,16 @@ static float ulHist[11] = {0};
 static unsigned long lastPollMs  = 0;
 static unsigned long lastAnimMs  = 0;
 static unsigned long lastCycleMs = 0;
+static unsigned long lastBurstMs = 0;
 static unsigned long btnDownMs   = 0;
 static bool btnWasDown           = false;
 static int animFrame             = 0;
 static bool needsRedraw          = true;
 static long lastRemoteSeq        = -1;
+static long prevAgyIn            = 0;
+static long prevAgyOut           = 0;
+static float prevDlMbps          = 0.0f;
+static int activityLevel         = 0; // 0..100
 
 // ============================================================================
 // Geometry Helpers
@@ -440,6 +445,20 @@ void pollBridge(bool forcePriceRefresh = false) {
       bdata.agyCtx     = doc["agy_ctx"] | 0L;
       bdata.agyLastOut = doc["agy_last_out"] | 0L;
       bdata.agyLive    = doc["agy_live"] | false;
+
+      if ((bdata.agyOut > prevAgyOut && prevAgyOut > 0) || (bdata.agyIn > prevAgyIn && prevAgyIn > 0)) {
+        lastBurstMs = millis();
+      }
+      prevAgyIn  = bdata.agyIn;
+      prevAgyOut = bdata.agyOut;
+
+      // Compute unified activity level (0..100) from CPU, RAM, Network & Token burst
+      int cpuScore = constrain((int)bdata.cpu, 0, 100);
+      int ramScore = constrain((int)((bdata.ramPct - 45.0f) * 1.6f), 0, 100);
+      int netScore = constrain((int)((bdata.dlMbps + bdata.ulMbps) * 10.0f), 0, 100);
+      bool tokenBurst = (lastBurstMs > 0 && (millis() - lastBurstMs) < 6000UL);
+      int tokScore = tokenBurst ? 95 : (bdata.agyLive ? 45 : 0);
+      activityLevel = max(max(cpuScore, ramScore), max(netScore, tokScore));
       JsonArray arr = doc["agy_hist"].as<JsonArray>();
       if (!arr.isNull()) {
         int idx = 0;
@@ -609,19 +628,24 @@ void drawClaudeVibeScene() {
   canvas.drawLine(0, (int)deskY(0),     164, (int)deskY(164),     COL_INK);
   canvas.drawLine(0, (int)deskY(0) + 1, 164, (int)deskY(164) + 1, COL_INK);
 
-  // Blocky Orange Arms
+  // Blocky Orange Arms (chill = gentle tap, busy/turbo = energetic slam + sparks)
+  bool showSparks = (activityLevel >= 45);
   if (tap == 0) {
     drawQuad({56, 94}, {72, 98}, {62, 134}, {46, 130}, COL_CLAUDE, COL_INK);
-    canvas.drawLine(42, 132, 35, 136, COL_CLAUDE);
-    canvas.drawLine(66, 138, 72, 142, COL_CLAUDE);
+    if (showSparks) {
+      canvas.drawLine(42, 132, 35, 136, COL_CLAUDE);
+      canvas.drawLine(66, 138, 72, 142, COL_CLAUDE);
+    }
   } else {
     drawQuad({58, 72}, {73, 76}, {69, 98}, {54, 94}, COL_CLAUDE, COL_INK);
   }
 
   if (tap == 2) {
     drawQuad({124, 114}, {140, 118}, {126, 156}, {110, 152}, COL_CLAUDE, COL_INK);
-    canvas.drawLine(130, 158, 137, 162, COL_CLAUDE);
-    canvas.drawLine(106, 154, 100, 158, COL_CLAUDE);
+    if (showSparks) {
+      canvas.drawLine(130, 158, 137, 162, COL_CLAUDE);
+      canvas.drawLine(106, 154, 100, 158, COL_CLAUDE);
+    }
   } else {
     drawQuad({124, 92}, {139, 96}, {135, 118}, {120, 114}, COL_CLAUDE, COL_INK);
   }
@@ -632,8 +656,11 @@ void drawClaudeVibeScene() {
   canvas.setTextColor(COL_INK_MUTED, COL_PAPER);
   canvas.drawString(syms[(animFrame / 3) % 4], 10, 44 - (animFrame % 4));
 
-  canvas.setTextColor(COL_CLAUDE, COL_DESK);
-  canvas.drawString("VIBE CODING", 10, 224);
+  const char* vibeLabel = (activityLevel >= 80) ? "TURBO VIBE!!" :
+                          (activityLevel >= 50) ? "VIBE CODING!" :
+                          (activityLevel >= 25) ? "CODING..." : "CHILL MODE...";
+  canvas.setTextColor((activityLevel >= 50) ? COL_CLAUDE : COL_INK_MUTED, COL_DESK);
+  canvas.drawString(vibeLabel, 10, 224);
 
   canvas.clearClipRect();
 }
@@ -958,7 +985,10 @@ void loop() {
     needsRedraw = true;
   }
 
-  unsigned long animInterval = (bdata.cpu > 45.0f || bdata.dlMbps > 3.0f || bdata.agyLive) ? 180 : 340;
+  // Dynamic typing speed: chill (680ms) -> normal (300ms) -> fast (165ms) -> turbo (95ms)
+  unsigned long animInterval = (activityLevel >= 80) ? 95 :
+                               (activityLevel >= 50) ? 165 :
+                               (activityLevel >= 25) ? 300 : 680;
   if (now - lastAnimMs >= animInterval) {
     lastAnimMs = now;
     animFrame++;
