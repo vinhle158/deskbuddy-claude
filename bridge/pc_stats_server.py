@@ -190,9 +190,20 @@ def prices_worker():
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         global last_esp_poll
-        last_esp_poll = time.time()
-        if self.path.startswith("/api/refresh"):
-            fetch_prices()
+        if self.path.startswith("/api/cmd"):
+            # Local GUI proxy command: /api/cmd?page=1&cycle=10
+            import urllib.parse
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            with state_lock:
+                state["remote_seq"] += 1
+                if "page" in qs:
+                    state["remote_page"] = int(qs["page"][0])
+                if "cycle" in qs:
+                    state["remote_cycle"] = int(qs["cycle"][0])
+        else:
+            last_esp_poll = time.time()
+            if self.path.startswith("/api/refresh"):
+                fetch_prices()
         with state_lock:
             payload = json.dumps(state).encode("utf-8")
         self.send_response(200)

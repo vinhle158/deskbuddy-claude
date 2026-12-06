@@ -137,12 +137,26 @@ class DeskBuddyApp:
             else:
                 b.config(bg="#EFECE4", fg="#18181B")
 
+    def _send_remote(self, **kwargs):
+        if self.port_error:
+            import urllib.request
+            qs = "&".join(f"{k}={v}" for k, v in kwargs.items())
+            def _req():
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{srv.PORT}/api/cmd?{qs}", timeout=1)
+                except Exception:
+                    pass
+            threading.Thread(target=_req, daemon=True).start()
+        else:
+            with srv.state_lock:
+                srv.state["remote_seq"] += 1
+                for k, v in kwargs.items():
+                    srv.state[f"remote_{k}"] = v
+
     def _select_page(self, idx: int):
         self.active_page = idx
         self._style_page_buttons()
-        with srv.state_lock:
-            srv.state["remote_seq"] += 1
-            srv.state["remote_page"] = idx
+        self._send_remote(page=idx)
 
     def _toggle_cycle(self):
         self.auto_cycle = not self.auto_cycle
@@ -151,9 +165,7 @@ class DeskBuddyApp:
             text="Auto-Cycle: ON (10s)" if self.auto_cycle else "Auto-Cycle: OFF (Locked)",
             bg="#2E604E" if self.auto_cycle else "#6B6862"
         )
-        with srv.state_lock:
-            srv.state["remote_seq"] += 1
-            srv.state["remote_cycle"] = cycle_val
+        self._send_remote(cycle=cycle_val)
 
     def _refresh_prices(self):
         threading.Thread(target=srv.fetch_prices, daemon=True).start()
@@ -171,7 +183,7 @@ class DeskBuddyApp:
 
         esp_ok = (time.time() - srv.last_esp_poll) < 5.0
         if self.port_error:
-            self.esp_badge.config(text="PORT 8765 BUSY", bg="#C63E22")
+            self.esp_badge.config(text="PROXY -> 8765", bg="#2E604E")
         else:
             self.esp_badge.config(
                 text="ESP32 ONLINE" if esp_ok else "WAITING ESP32",
