@@ -34,8 +34,13 @@ state = {
     "agy_ctx": 0,
     "agy_last_out": 0,
     "agy_hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "agy_live": False
+    "agy_live": False,
+    "remote_seq": 0,
+    "remote_page": -1,
+    "remote_cycle": -1
 }
+
+last_esp_poll = 0.0
 
 _agy_cache = {"path": None, "mtime": 0.0, "size": 0}
 
@@ -184,6 +189,8 @@ def prices_worker():
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        global last_esp_poll
+        last_esp_poll = time.time()
         if self.path.startswith("/api/refresh"):
             fetch_prices()
         with state_lock:

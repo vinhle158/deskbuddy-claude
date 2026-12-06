@@ -145,6 +145,7 @@ static unsigned long btnDownMs   = 0;
 static bool btnWasDown           = false;
 static int animFrame             = 0;
 static bool needsRedraw          = true;
+static long lastRemoteSeq        = -1;
 
 // ============================================================================
 // Geometry Helpers
@@ -444,6 +445,19 @@ void pollBridge(bool forcePriceRefresh = false) {
         int idx = 0;
         for (JsonVariant v : arr) {
           if (idx < 11) bdata.agyHist[idx++] = v.as<int>();
+        }
+      }
+      long rSeq = doc["remote_seq"] | -1L;
+      if (rSeq > 0 && rSeq != lastRemoteSeq) {
+        lastRemoteSeq = rSeq;
+        int rPage = doc["remote_page"] | -1;
+        if (rPage >= 0 && rPage < NUM_PAGES) {
+          currentPage = rPage;
+          lastCycleMs = millis();
+        }
+        int rCycle = doc["remote_cycle"] | -1;
+        if (rCycle >= 0) {
+          cfgCycleSec = (uint16_t)rCycle;
         }
       }
 

@@ -52,13 +52,16 @@ Bạn chỉ cần **1 mạch ESP32** (đã test chuẩn trên **ESP32-C3**) và 
 
 ## 📦 Hướng dẫn cài đặt & Onboarding thủ công
 
-### Bước 1: Chạy PC Bridge Server
-ESP32 lấy thông số PC, tốc độ mạng và giá xăng/vàng qua server Python nhẹ chạy trên máy tính:
+### Bước 1: Chạy PC Bridge & Bộ điều khiển
+Cách A (Windows GUI — Khuyên dùng): Mở trực tiếp file **`dist/DeskBuddy.exe`** (đã tích hợp sẵn server, xem thông số trực tiếp và nút chuyển trang từ xa).
+
+Cách B (Chạy bằng Python, Windows / macOS / Linux):
 
 ```bash
 cd bridge
 pip install -r requirements.txt
-python pc_stats_server.py
+python deskbuddy_gui.py   # Giao diện đồ họa + Server
+# hoặc: python pc_stats_server.py
 ```
 
 Ghi lại **Bridge IP** hiện trên terminal (ví dụ `192.168.1.100`). Đảm bảo tường lửa cho phép kết nối nội bộ qua cổng `8765`.

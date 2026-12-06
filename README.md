@@ -52,13 +52,16 @@ You only need **1 ESP32** (tested on **ESP32-C3**) and **1 ST7789 240×320 SPI L
 
 ## 📦 Manual Installation & Onboarding
 
-### Step 1: Run the PC Bridge Server
-The ESP32 fetches PC metrics, network speed, and gold/fuel prices from a lightweight Python server on your PC:
+### Step 1: Run the PC Bridge & Controller
+Option A (Windows GUI — Recommended): Double-click **`dist/DeskBuddy.exe`** (includes the Bridge Server, live telemetry, and remote page control).
+
+Option B (Python CLI, Windows / macOS / Linux):
 
 ```bash
 cd bridge
 pip install -r requirements.txt
-python pc_stats_server.py
+python deskbuddy_gui.py   # GUI Controller + Bridge
+# or: python pc_stats_server.py
 ```
 
 Note the **Bridge IP** printed in the terminal (for example `192.168.1.100`). Make sure port `8765` is allowed through your local firewall on your LAN.
