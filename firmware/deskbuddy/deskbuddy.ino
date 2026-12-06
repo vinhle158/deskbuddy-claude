@@ -410,7 +410,8 @@ void pollBridge(bool forcePriceRefresh = false) {
   }
 
   HTTPClient http;
-  http.setTimeout(1500);
+  http.setConnectTimeout(600);
+  http.setTimeout(800);
   String path = forcePriceRefresh ? "/api/refresh" : "/api/status";
   String url  = "http://" + cfgBridgeIp + ":" + String(cfgPort) + path;
   if (!http.begin(url)) {
@@ -979,7 +980,8 @@ void loop() {
     needsRedraw = true;
   }
 
-  if (now - lastPollMs >= 1500) {
+  unsigned long pollInterval = bdata.online ? 1500UL : 5000UL;
+  if (now - lastPollMs >= pollInterval) {
     lastPollMs = now;
     pollBridge(false);
     needsRedraw = true;
