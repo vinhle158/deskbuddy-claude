@@ -1,4 +1,5 @@
 import os
+import socket
 import sys
 import threading
 import time
@@ -36,9 +37,15 @@ class DeskBuddyApp:
         threading.Thread(target=srv.stats_worker, daemon=True).start()
         threading.Thread(target=srv.prices_worker, daemon=True).start()
         try:
-            class ReusableServer(http.server.ThreadingHTTPServer):
-                allow_reuse_address = True
-            server = ReusableServer(("0.0.0.0", srv.PORT), srv.Handler)
+            class ExclusiveServer(http.server.ThreadingHTTPServer):
+                allow_reuse_address = False
+
+                def server_bind(self):
+                    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    super().server_bind()
+
+            server = ExclusiveServer(("0.0.0.0", srv.PORT), srv.Handler)
             threading.Thread(target=server.serve_forever, daemon=True).start()
         except OSError:
             self.port_error = True

@@ -226,4 +226,12 @@ if __name__ == "__main__":
     print(f" Bridge Port: {PORT}")
     print(f" Test URL   : http://{lan_ip}:{PORT}/api/status")
     print("==================================================")
-    http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    class ExclusiveServer(http.server.ThreadingHTTPServer):
+        allow_reuse_address = False
+
+        def server_bind(self):
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+
+    ExclusiveServer(("0.0.0.0", PORT), Handler).serve_forever()
