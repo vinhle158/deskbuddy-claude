@@ -220,8 +220,10 @@ const char PORTAL_HTML[] PROGMEM = R"rawliteral(
 void startOnboardingPortal() {
   portalMode = true;
   WiFi.mode(WIFI_AP);
-  WiFi.softAP("DeskBuddy-Setup");
-  delay(200);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
+  WiFi.softAP("DeskBuddy-Setup", "12345678");
+  delay(300);
   dnsServer.start(53, "*", WiFi.softAPIP());
 
   server.on("/", HTTP_GET, []() {
@@ -275,19 +277,23 @@ void drawOnboardingScreen() {
 
   canvas.setFont(&fonts::DejaVu18);
   canvas.setTextColor(COL_CLAUDE, COL_WHITE);
-  canvas.drawString("DeskBuddy-Setup", 28, 74);
+  canvas.drawString("DeskBuddy-Setup", 28, 72);
+
+  canvas.setFont(&fonts::Font2);
+  canvas.setTextColor(COL_INK, COL_WHITE);
+  canvas.drawString("Pass: 12345678", 28, 96);
 
   canvas.setFont(&fonts::Font2);
   canvas.setTextColor(COL_INK_MUTED, COL_WHITE);
-  canvas.drawString("2. Open browser and go to:", 28, 108);
+  canvas.drawString("2. Open browser and go to:", 28, 120);
 
   canvas.setFont(&fonts::DejaVu18);
   canvas.setTextColor(COL_INK, COL_WHITE);
-  canvas.drawString("http://192.168.4.1", 28, 130);
+  canvas.drawString("http://192.168.4.1", 28, 142);
 
   canvas.setFont(&fonts::Font2);
   canvas.setTextColor(COL_OK, COL_WHITE);
-  canvas.drawString("3. Enter Wi-Fi & PC Bridge IP!", 28, 168);
+  canvas.drawString("3. Enter Wi-Fi & PC Bridge IP!", 28, 174);
 
   canvas.setFont(&fonts::Font0);
   canvas.setTextColor(COL_INK_MUTED, COL_WHITE);
@@ -791,6 +797,7 @@ void setup() {
   renderFrame();
 
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
   WiFi.begin(cfgSsid.c_str(), cfgPass.c_str());
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {

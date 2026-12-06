@@ -70,7 +70,7 @@ Ghi lại **Bridge IP** hiện trên terminal (ví dụ `192.168.1.100`). Đảm
 
 ### Bước 3: Onboarding Wi-Fi lần đầu
 1. Lần đầu khởi động (hoặc bất cứ lúc nào bạn **nhấn giữ nút `BOOT` / `IO9` trong 3 giây**), màn hình sẽ hiện hướng dẫn và phát Wi-Fi tên **`DeskBuddy-Setup`**.
-2. Dùng điện thoại hoặc máy tính kết nối vào Wi-Fi **`DeskBuddy-Setup`**.
+2. Dùng điện thoại hoặc máy tính kết nối vào Wi-Fi **`DeskBuddy-Setup`** (mật khẩu: `12345678`).
 3. Mở trình duyệt truy cập **`http://192.168.4.1`**.
 4. Nhập **Wi-Fi SSID**, **Mật khẩu Wi-Fi**, và **PC Bridge IP**, rồi bấm **Save & Reboot**.
 5. Mạch tự khởi động lại, kết nối Wi-Fi và bắt đầu hiển thị Claude Vibe Coding!

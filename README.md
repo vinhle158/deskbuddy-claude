@@ -70,7 +70,7 @@ Note the **Bridge IP** printed in the terminal (for example `192.168.1.100`). Ma
 
 ### Step 3: Wi-Fi Onboarding (First Boot)
 1. On first boot (or anytime you **hold the `BOOT` / `IO9` button for 3 seconds**), the screen displays the **Setup** instructions and creates a Wi-Fi hotspot named **`DeskBuddy-Setup`**.
-2. Connect your phone or PC to **`DeskBuddy-Setup`**.
+2. Connect your phone or PC to **`DeskBuddy-Setup`** (password: `12345678`).
 3. Open **`http://192.168.4.1`** in your browser.
 4. Enter your **Wi-Fi SSID**, **Wi-Fi Password**, and your **PC Bridge IP**, then click **Save & Reboot**.
 5. DeskBuddy will reboot, connect to your Wi-Fi, and start Vibe Coding!
