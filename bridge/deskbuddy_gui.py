@@ -26,6 +26,7 @@ class DeskBuddyApp:
         self.lan_ip = srv.get_lan_ip()
         self.active_page = 0
         self.auto_cycle = True
+        self.port_error = False
 
         self._build_ui()
         self._start_server()
@@ -34,8 +35,13 @@ class DeskBuddyApp:
     def _start_server(self):
         threading.Thread(target=srv.stats_worker, daemon=True).start()
         threading.Thread(target=srv.prices_worker, daemon=True).start()
-        server = http.server.ThreadingHTTPServer(("0.0.0.0", srv.PORT), srv.Handler)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            class ReusableServer(http.server.ThreadingHTTPServer):
+                allow_reuse_address = True
+            server = ReusableServer(("0.0.0.0", srv.PORT), srv.Handler)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+        except OSError:
+            self.port_error = True
 
     def _build_ui(self):
         # Header
@@ -164,10 +170,13 @@ class DeskBuddyApp:
             s = dict(srv.state)
 
         esp_ok = (time.time() - srv.last_esp_poll) < 5.0
-        self.esp_badge.config(
-            text="ESP32 ONLINE" if esp_ok else "WAITING ESP32",
-            bg="#2E604E" if esp_ok else "#18181B"
-        )
+        if self.port_error:
+            self.esp_badge.config(text="PORT 8765 BUSY", bg="#C63E22")
+        else:
+            self.esp_badge.config(
+                text="ESP32 ONLINE" if esp_ok else "WAITING ESP32",
+                bg="#2E604E" if esp_ok else "#18181B"
+            )
 
         self.lbl_pc.config(text=f"PC  : CPU {s['cpu']}% | RAM {s['ram_pct']}% ({s['ram_used']}/{s['ram_tot']}G) | DSK {s['disk_pct']}%")
         self.lbl_net.config(text=f"NET : Down {s['dl_mbps']} Mbps | Up {s['ul_mbps']} Mbps")
