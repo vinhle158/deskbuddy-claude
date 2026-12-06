@@ -6,10 +6,11 @@ A clean E-Ink-inspired desk monitor featuring the **Claude Code Buddy** wearing 
 
 ## Features
 
-- **3 Live Pages** (auto-cycles every 10s, or short-press onboard `BOOT` button):
+- **4 Live Pages** (auto-cycles every 10s, or short-press onboard `BOOT` button):
   1. **Page 1 (`1:PC`)**: Real-time CPU %, RAM % (`GB used / total`), and Disk % usage.
   2. **Page 2 (`2:NET`)**: Live Download & Upload speed (`KB/s` / `Mbps`) with sparkline bars.
-  3. **Page 3 (`3:GOLD/GAS`)**: Latest Vietnam Gold (SJC / 9999) & Fuel (RON95, E5, Diesel) prices.
+  3. **Page 3 (`3:VN`)**: Latest Vietnam Gold (SJC / 9999) & Fuel (RON95, E5, Diesel) prices.
+  4. **Page 4 (`4:AGY`)**: Live **Antigravity** session Input Tokens (`CTX` window), Output Tokens (`LAST` step), and per-step output sparkline.
 - **Built-in Wi-Fi Onboarding (Captive Portal)**: No hardcoded Wi-Fi passwords in code! Connect to `DeskBuddy-Setup` and configure Wi-Fi + PC Bridge IP at `http://192.168.4.1`.
 - **Dynamic Vibe Coding Animation**: Typing speed scales automatically with CPU and network activity.
 - **Browser Preview**: Open [`preview/claude_vibe_preview.html`](preview/claude_vibe_preview.html) to preview the exact `320×240` pixel layout before flashing.

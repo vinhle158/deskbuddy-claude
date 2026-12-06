@@ -6,10 +6,11 @@ Màn hình để bàn phong cách E-Ink với nhân vật **Claude Code Buddy** 
 
 ## Tính năng chính
 
-- **3 trang thông tin trực tiếp** (tự động chuyển mỗi 10 giây, hoặc bấm nhanh nút `BOOT` trên mạch):
+- **4 trang thông tin trực tiếp** (tự động chuyển mỗi 10 giây, hoặc bấm nhanh nút `BOOT` trên mạch):
   1. **Trang 1 (`1:PC`)**: `% CPU`, `% RAM` (`GB đang dùng / tổng`), `% Ổ đĩa`.
   2. **Trang 2 (`2:NET`)**: Tốc độ **Download / Upload** theo thời gian thực (`KB/s` / `Mbps`) kèm biểu đồ cột.
-  3. **Trang 3 (`3:GOLD/GAS`)**: Giá vàng (**SJC / Nhẫn 9999**) và giá xăng dầu (**RON 95, E5, Dầu DO**) mới nhất.
+  3. **Trang 3 (`3:VN`)**: Giá vàng (**SJC / Nhẫn 9999**) và giá xăng dầu (**RON 95, E5, Dầu DO**) mới nhất.
+  4. **Trang 4 (`4:AGY`)**: Luồng **Input Token** (`CTX` hiện tại), **Output Token** (`LAST` bước gần nhất) và biểu đồ cột của **Antigravity** đang chạy trên máy.
 - **Tích hợp sẵn Onboarding Wi-Fi (Captive Portal):** Không cần ghi cứng mật khẩu Wi-Fi trong code. Chỉ cần kết nối vào Wi-Fi **`DeskBuddy-Setup`** và nhập cấu hình tại `http://192.168.4.1`.
 - **Hoạt ảnh Vibe Coding:** Tốc độ gõ phím tự tăng khi CPU hoặc lưu lượng mạng cao.
 - **Xem trước trên trình duyệt:** Mở file [`preview/claude_vibe_preview.html`](preview/claude_vibe_preview.html) để xem trước đúng tỉ lệ `320×240` trước khi nạp.

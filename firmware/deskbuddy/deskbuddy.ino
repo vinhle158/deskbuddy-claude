@@ -109,8 +109,8 @@ static bool portalMode = false;
 static WebServer server(80);
 static DNSServer dnsServer;
 
-static int currentPage = 0; // 0: PC, 1: Net, 2: Gold & Fuel
-static const int NUM_PAGES = 3;
+static int currentPage = 0; // 0: PC, 1: Net, 2: Gold & Fuel, 3: Antigravity Tokens
+static const int NUM_PAGES = 4;
 
 struct VibeData {
   bool online = false;
@@ -126,6 +126,12 @@ struct VibeData {
   String nhanBuy = "--", nhanSell = "--";
   String ron95 = "--", e5 = "--", diesel = "--";
   String priceTs = "--:--";
+  long agyIn = 0;
+  long agyOut = 0;
+  long agyCtx = 0;
+  long agyLastOut = 0;
+  int agyHist[11] = {0};
+  bool agyLive = false;
 };
 
 static VibeData bdata;
@@ -330,6 +336,18 @@ void pollBridge(bool forcePriceRefresh = false) {
       bdata.e5       = doc["e5"] | "--";
       bdata.diesel   = doc["do"] | "--";
       bdata.priceTs  = doc["price_ts"] | "--:--";
+      bdata.agyIn      = doc["agy_in"] | 0L;
+      bdata.agyOut     = doc["agy_out"] | 0L;
+      bdata.agyCtx     = doc["agy_ctx"] | 0L;
+      bdata.agyLastOut = doc["agy_last_out"] | 0L;
+      bdata.agyLive    = doc["agy_live"] | false;
+      JsonArray arr = doc["agy_hist"].as<JsonArray>();
+      if (!arr.isNull()) {
+        int idx = 0;
+        for (JsonVariant v : arr) {
+          if (idx < 11) bdata.agyHist[idx++] = v.as<int>();
+        }
+      }
 
       for (int i = 0; i < 10; i++) {
         dlHist[i] = dlHist[i + 1];
@@ -512,12 +530,12 @@ void drawClaudeVibeScene() {
 // Header & Right Info Panel (3 Pages)
 // ============================================================================
 void drawHeader() {
-  const char* titles[] = { "1:PC", "2:NET", "3:GOLD/GAS" };
+  const char* titles[] = { "1:PC", "2:NET", "3:VN", "4:AGY" };
   int x = 8;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 4; i++) {
     bool act = (i == currentPage);
     canvas.setFont(&fonts::Font2);
-    int w = canvas.textWidth(titles[i]) + 14;
+    int w = canvas.textWidth(titles[i]) + 10;
     uint16_t bg = act ? COL_CLAUDE : COL_PAPER;
     uint16_t fg = act ? COL_WHITE : COL_INK_MUTED;
     canvas.fillRoundRect(x, 4, w, 19, 4, bg);
@@ -656,13 +674,75 @@ void drawPagePrices() {
   canvas.drawString("DO:" + bdata.diesel, rx + 10, 194);
 }
 
+String fmtTokens(long n) {
+  char buf[16];
+  if (n >= 1000000L) snprintf(buf, sizeof(buf), "%.2fM", n / 1000000.0f);
+  else if (n >= 1000L) snprintf(buf, sizeof(buf), "%.1fK", n / 1000.0f);
+  else snprintf(buf, sizeof(buf), "%ld", n);
+  return String(buf);
+}
+
+void drawPageAntigravity() {
+  int rx = 168, rw = 144;
+  canvas.fillRoundRect(rx, 35, rw, 196, 8, COL_PAPER);
+  canvas.drawRoundRect(rx, 35, rw, 196, 8, COL_PAPER_DIM);
+
+  canvas.setFont(&fonts::Font2);
+  canvas.setTextColor(COL_CLAUDE, COL_PAPER);
+  canvas.setTextDatum(TL_DATUM);
+  canvas.drawString("ANTIGRAVITY", rx + 10, 42);
+
+  canvas.setTextDatum(TR_DATUM);
+  canvas.setFont(&fonts::Font0);
+  canvas.setTextColor(bdata.agyLive ? COL_OK : COL_INK_MUTED, COL_PAPER);
+  canvas.drawString(bdata.agyLive ? "LIVE" : "IDLE", rx + rw - 10, 46);
+
+  // INPUT TOKENS
+  canvas.setTextDatum(TL_DATUM);
+  canvas.setFont(&fonts::Font0);
+  canvas.setTextColor(COL_INK_MUTED, COL_PAPER);
+  canvas.drawString("INPUT TOKENS", rx + 10, 64);
+
+  canvas.setFont(&fonts::DejaVu18);
+  canvas.setTextColor(COL_INK, COL_PAPER);
+  canvas.drawString(fmtTokens(bdata.agyIn), rx + 10, 76);
+
+  canvas.setFont(&fonts::Font0);
+  canvas.setTextColor(COL_INK_MUTED, COL_PAPER);
+  canvas.drawString("CTX: " + fmtTokens(bdata.agyCtx), rx + 10, 100);
+
+  canvas.drawFastHLine(rx + 10, 114, rw - 20, COL_PAPER_DIM);
+
+  // OUTPUT TOKENS
+  canvas.setFont(&fonts::Font0);
+  canvas.setTextColor(COL_INK_MUTED, COL_PAPER);
+  canvas.drawString("OUTPUT TOKENS", rx + 10, 122);
+
+  canvas.setFont(&fonts::DejaVu18);
+  canvas.setTextColor(COL_CLAUDE, COL_PAPER);
+  canvas.drawString(fmtTokens(bdata.agyOut), rx + 10, 134);
+
+  canvas.setFont(&fonts::Font0);
+  canvas.setTextColor(COL_INK_MUTED, COL_PAPER);
+  canvas.drawString("LAST: +" + fmtTokens(bdata.agyLastOut), rx + 10, 158);
+
+  // Output per-step sparkline
+  int maxH = 100;
+  for (int i = 0; i < 11; i++) if (bdata.agyHist[i] > maxH) maxH = bdata.agyHist[i];
+  for (int i = 0; i < 11; i++) {
+    int bh = constrain((int)((float)bdata.agyHist[i] / (float)maxH * 26.0f), 2, 26);
+    canvas.fillRect(rx + 10 + i * 11, 214 - bh, 8, bh, (i == 10 && bdata.agyLive) ? COL_CLAUDE : COL_INK);
+  }
+}
+
 void renderFrame() {
   canvas.fillSprite(COL_PAPER);
   drawClaudeVibeScene();
   drawHeader();
   if (currentPage == 0)      drawPagePC();
   else if (currentPage == 1) drawPageNet();
-  else                       drawPagePrices();
+  else if (currentPage == 2) drawPagePrices();
+  else                       drawPageAntigravity();
   canvas.pushSprite(0, 0);
 }
 
@@ -765,7 +845,7 @@ void loop() {
     needsRedraw = true;
   }
 
-  unsigned long animInterval = (bdata.cpu > 45.0f || bdata.dlMbps > 3.0f) ? 180 : 340;
+  unsigned long animInterval = (bdata.cpu > 45.0f || bdata.dlMbps > 3.0f || bdata.agyLive) ? 180 : 340;
   if (now - lastAnimMs >= animInterval) {
     lastAnimMs = now;
     animFrame++;

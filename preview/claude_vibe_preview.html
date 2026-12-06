@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code Buddy â€” Exact Bongo Cat Camera Angle (320Ã—240)</title>
+<title>Claude Code Buddy — Exact Bongo Cat Camera Angle (320×240)</title>
 <style>
   :root {
     --bg: #111114;
@@ -61,38 +61,39 @@
 <div class="wrap">
   <header>
     <div>
-      <h1><span class="dot"></span>Claude Code Buddy â€” GÃ³c mÃ¡y chuáº©n áº£nh 1 (320Ã—240)</h1>
-      <div class="sub">Claude vá»›i ngÆ°á»i qua mÃ©p bÃ n chÃ©o á»Ÿ phÃ­a sau â€¢ BÃ n phÃ­m lá»›n Ä‘áº·t sÃ¡t mÃ©p bÃ n, máº·t trÆ°á»›c hÆ°á»›ng vá» camera</div>
+      <h1><span class="dot"></span>Claude Code Buddy — Góc máy chuẩn ảnh 1 (320×240)</h1>
+      <div class="sub">Claude với người qua mép bàn chéo ở phía sau • Bàn phím lớn đặt sát mép bàn, mặt trước hướng về camera</div>
     </div>
     <div class="controls">
       <button class="active" onclick="setPage(0, this)">Trang 1: PC</button>
-      <button onclick="setPage(1, this)">Trang 2: Máº¡ng DL/UL</button>
-      <button onclick="setPage(2, this)">Trang 3: XÄƒng &amp; VÃ ng</button>
+      <button onclick="setPage(1, this)">Trang 2: Mạng DL/UL</button>
+      <button onclick="setPage(2, this)">Trang 3: Xăng &amp; Vàng</button>
+      <button onclick="setPage(3, this)">Trang 4: Antigravity</button>
       <span style="width:1px;height:20px;background:#333;margin:0 4px;"></span>
-      <button id="speedBtn" onclick="toggleSpeed()">Tá»‘c Ä‘á»™: Vibe Nhanh</button>
+      <button id="speedBtn" onclick="toggleSpeed()">Tốc độ: Vibe Nhanh</button>
     </div>
   </header>
 
   <div class="grid">
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">Báº£n 1 â€” E-Ink Paper (Ná»n tráº¯ng giáº¥y)</div>
-        <span class="badge">320Ã—240 â€¢ 1.5Ã— Zoom</span>
+        <div class="panel-title">Bản 1 — E-Ink Paper (Nền trắng giấy)</div>
+        <span class="badge">320×240 • 1.5× Zoom</span>
       </div>
       <div class="bezel"><canvas id="cLight" width="320" height="240"></canvas></div>
       <div class="desc">
-        Claude cam lÃ³ Ä‘áº§u qua mÃ©p bÃ n chÃ©o giá»‘ng há»‡t gÃ³c áº£nh 1; bÃ n phÃ­m cÆ¡/piano Ä‘áº·t sÃ¡t mÃ©p bÃ n vá»›i máº·t trÆ°á»›c &amp; phÃ­m nghiÃªng rÃµ hÆ°á»›ng vá» ngÆ°á»i nhÃ¬n.
+        Claude cam ló đầu qua mép bàn chéo giống hệt góc ảnh 1; bàn phím cơ/piano đặt sát mép bàn với mặt trước &amp; phím nghiêng rõ hướng về người nhìn.
       </div>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">Báº£n 2 â€” Dark Terminal (Ná»n Ä‘en nhÆ° áº£nh 1)</div>
-        <span class="badge">320Ã—240 â€¢ 1.5Ã— Zoom</span>
+        <div class="panel-title">Bản 2 — Dark Terminal (Nền đen như ảnh 1)</div>
+        <span class="badge">320×240 • 1.5× Zoom</span>
       </div>
       <div class="bezel"><canvas id="cDark" width="320" height="240"></canvas></div>
       <div class="desc">
-        Ná»n Ä‘en tuyá»n + Ä‘Æ°á»ng mÃ©p bÃ n tráº¯ng cáº¯t chÃ©o sáº¯c nÃ©t Ä‘Ãºng nhÆ° áº£nh 1, thÃ¢n bÃ n phÃ­m tráº¯ng-Ä‘en tÆ°Æ¡ng pháº£n máº¡nh vá»›i Claude mÃ u cam rá»±c rá»¡.
+        Nền đen tuyền + đường mép bàn trắng cắt chéo sắc nét đúng như ảnh 1, thân bàn phím trắng-đen tương phản mạnh với Claude màu cam rực rỡ.
       </div>
     </div>
   </div>
@@ -106,14 +107,14 @@ let frame = 0;
 function setPage(p, btn) {
   currentPage = p;
   document.querySelectorAll('.controls button').forEach((b, idx) => {
-    if (idx < 3) b.classList.toggle('active', idx === p);
+    if (idx < 4) b.classList.toggle('active', idx === p);
   });
   drawBoth();
 }
 
 function toggleSpeed() {
   fastMode = !fastMode;
-  document.getElementById('speedBtn').textContent = fastMode ? 'Tá»‘c Ä‘á»™: Vibe Nhanh' : 'Tá»‘c Ä‘á»™: Chill';
+  document.getElementById('speedBtn').textContent = fastMode ? 'Tốc độ: Vibe Nhanh' : 'Tốc độ: Chill';
 }
 
 const THEMES = {
@@ -195,7 +196,7 @@ function drawClaudeVibeScene(ctx, T) {
   const deskY = (x) => 82 + (128 - 82) * (x / 164);
 
   // =========================================================================
-  // 1. CLAUDE CODE BUDDY â€” BEHIND the diagonal desk, peeking OVER it!
+  // 1. CLAUDE CODE BUDDY — BEHIND the diagonal desk, peeking OVER it!
   // =========================================================================
   ctx.save();
   // Clip everything ABOVE the desk line so Claude sits cleanly BEHIND the table!
@@ -369,7 +370,7 @@ function drawClaudeVibeScene(ctx, T) {
   // Floating Vibe Coding glyphs in upper-left empty space
   ctx.fillStyle = T.muted;
   ctx.font = 'bold 10px monospace';
-  const syms = ['</>', '{ }', '>>', 'âœ¦'];
+  const syms = ['</>', '{ }', '>>', '✦'];
   const sIdx = Math.floor(frame / 3) % syms.length;
   ctx.fillText(syms[sIdx], 12, 54 - (frame % 4));
   ctx.fillStyle = T.claude;
@@ -379,19 +380,19 @@ function drawClaudeVibeScene(ctx, T) {
 }
 
 function drawHeader(ctx, T) {
-  const tabs = ['1:PC', '2:NET', '3:GOLD/GAS'];
+  const tabs = ['1:PC', '2:NET', '3:VN', '4:AGY'];
   let x = 8;
   ctx.font = 'bold 11px monospace';
   tabs.forEach((t, i) => {
     const act = (i === currentPage);
-    const w = ctx.measureText(t).width + 14;
+    const w = ctx.measureText(t).width + 10;
     ctx.fillStyle = act ? T.claude : T.bg;
     ctx.strokeStyle = act ? T.claude : T.bgDim;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(x, 4, w, 19, 4); ctx.fill(); if (!act) ctx.stroke();
     ctx.fillStyle = act ? '#FFFFFF' : T.muted;
-    ctx.fillText(t, x + 7, 17);
-    x += w + 5;
+    ctx.fillText(t, x + 5, 17);
+    x += w + 4;
   });
 
   ctx.fillStyle = T.ok;
@@ -460,7 +461,7 @@ function drawRightPanel(ctx, T) {
       ctx.fillStyle = T.claude;
       ctx.fillRect(rx + 10 + i * 11, 200 - bh, 8, bh);
     });
-  } else {
+  } else if (currentPage === 2) {
     ctx.fillStyle = T.claude; ctx.font = 'bold 11px monospace';
     ctx.fillText('VANG (tr/luong)', rx + 10, 52);
     ctx.fillStyle = T.ink; ctx.font = 'bold 14px monospace';
@@ -476,6 +477,35 @@ function drawRightPanel(ctx, T) {
     ctx.fillText('R95: 20.880', rx + 10, 154);
     ctx.fillText('E5 : 17.840', rx + 10, 178);
     ctx.fillText('DO : 24.780', rx + 10, 202);
+  } else {
+    ctx.fillStyle = T.claude; ctx.font = 'bold 11px monospace';
+    ctx.fillText('ANTIGRAVITY', rx + 10, 52);
+    ctx.fillStyle = T.ok; ctx.font = 'bold 10px monospace';
+    ctx.fillText('LIVE', rx + rw - 32, 52);
+
+    ctx.fillStyle = T.muted; ctx.font = '10px monospace';
+    ctx.fillText('INPUT TOKENS', rx + 10, 72);
+    ctx.fillStyle = T.ink; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('1.03M', rx + 10, 92);
+    ctx.fillStyle = T.muted; ctx.font = '10px monospace';
+    ctx.fillText('CTX: 368.0K', rx + 10, 108);
+
+    ctx.strokeStyle = T.bgDim;
+    ctx.beginPath(); ctx.moveTo(rx+10, 118); ctx.lineTo(rx+rw-10, 118); ctx.stroke();
+
+    ctx.fillStyle = T.muted; ctx.font = '10px monospace';
+    ctx.fillText('OUTPUT TOKENS', rx + 10, 134);
+    ctx.fillStyle = T.claude; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('178.1K', rx + 10, 154);
+    ctx.fillStyle = T.muted; ctx.font = '10px monospace';
+    ctx.fillText('LAST: +2.6K', rx + 10, 170);
+
+    const histT = [3,2,1,2,7,3,4,4,8,10,22];
+    histT.forEach((v, i) => {
+      const bh = Math.min(26, Math.max(3, v));
+      ctx.fillStyle = (i === histT.length - 1) ? T.claude : T.ink;
+      ctx.fillRect(rx + 10 + i * 11, 214 - bh, 8, bh);
+    });
   }
 }
 
@@ -503,4 +533,3 @@ setTimeout(loop, 220);
 </script>
 </body>
 </html>
-

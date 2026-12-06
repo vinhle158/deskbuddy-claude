@@ -1,3 +1,4 @@
+import glob
 import http.server
 import json
 import os
@@ -27,8 +28,16 @@ state = {
     "ron95": "--",
     "e5": "--",
     "do": "--",
-    "price_ts": "--:--"
+    "price_ts": "--:--",
+    "agy_in": 0,
+    "agy_out": 0,
+    "agy_ctx": 0,
+    "agy_last_out": 0,
+    "agy_hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "agy_live": False
 }
+
+_agy_cache = {"path": None, "mtime": 0.0, "size": 0}
 
 
 def get_lan_ip():
@@ -40,6 +49,59 @@ def get_lan_ip():
         return ip
     except Exception:
         return "127.0.0.1"
+
+
+def update_antigravity_tokens():
+    base = os.environ.get("ANTIGRAVITY_DIR", os.path.expanduser("~/.gemini/antigravity"))
+    pattern = os.path.join(base, "brain", "*", ".system_generated", "logs", "transcript.jsonl")
+    logs = glob.glob(pattern)
+    if not logs:
+        return
+    latest = max(logs, key=os.path.getmtime)
+    st = os.stat(latest)
+    live = (time.time() - st.st_mtime) < 60.0
+
+    if latest == _agy_cache["path"] and st.st_mtime == _agy_cache["mtime"] and st.st_size == _agy_cache["size"]:
+        with state_lock:
+            state["agy_live"] = live
+        return
+
+    tot_in = 0
+    tot_out = 0
+    last_ctx = 0
+    last_out = 0
+    hist = []
+    try:
+        with open(latest, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                d = json.loads(line)
+                if "input_tokens" in d or "output_tokens" in d:
+                    in_t = int(d.get("input_tokens") or 0)
+                    ca_t = int(d.get("cache_read_tokens") or 0)
+                    out_t = int(d.get("output_tokens") or 0)
+                    tot_in += in_t
+                    tot_out += out_t
+                    last_ctx = in_t + ca_t
+                    last_out = out_t
+                    hist.append(out_t)
+    except Exception:
+        return
+
+    _agy_cache["path"] = latest
+    _agy_cache["mtime"] = st.st_mtime
+    _agy_cache["size"] = st.st_size
+
+    hist = ([0] * 11 + hist)[-11:]
+    with state_lock:
+        state["agy_in"] = tot_in
+        state["agy_out"] = tot_out
+        state["agy_ctx"] = last_ctx
+        state["agy_last_out"] = last_out
+        state["agy_hist"] = hist
+        state["agy_live"] = live
 
 
 def stats_worker():
@@ -70,6 +132,8 @@ def stats_worker():
             state["disk_pct"] = round(disk.percent, 1)
             state["dl_mbps"] = round(max(0.0, dl_bps / 1_000_000.0), 2)
             state["ul_mbps"] = round(max(0.0, ul_bps / 1_000_000.0), 2)
+
+        update_antigravity_tokens()
 
 
 def fetch_prices():
