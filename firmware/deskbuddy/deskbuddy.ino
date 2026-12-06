@@ -409,12 +409,18 @@ void pollBridge(bool forcePriceRefresh = false) {
     return;
   }
 
+  WiFiClient client;
+  if (!client.connect(cfgBridgeIp.c_str(), cfgPort, 500)) {
+    bdata.online = false;
+    Serial.println("[POLL] Bridge unreachable (500ms timeout)");
+    return;
+  }
+
   HTTPClient http;
-  http.setConnectTimeout(600);
   http.setTimeout(800);
   String path = forcePriceRefresh ? "/api/refresh" : "/api/status";
   String url  = "http://" + cfgBridgeIp + ":" + String(cfgPort) + path;
-  if (!http.begin(url)) {
+  if (!http.begin(client, url)) {
     bdata.online = false;
     return;
   }
